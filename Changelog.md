@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [Version 2.4.2 - 2026-11-29](https://github.com/rgadon107/custom-functionality/pull/34)
+
+### Added
+
+- `/src/patterns/events-calendar.php`: Add `"anchor":"events-calendar"` and `"id="events-calendar"` to the top-level `wp.group` block. This provides an in-page anchor on the 'Events Calendar' design pattern added to the home page.
+
+### Changed
+
+- `/bootstrap.php`: Update plugin version number to `2.4.2`.
+
 ## [Version 2.4.1 - 2026-11-25](https://github.com/rgadon107/custom-functionality/pull/33)
 
 Updates targeted at the Quick Edit view for the Events admin table.
