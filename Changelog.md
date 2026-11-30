@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Version 2.4.3 - 2026-XX-XX](https://github.com/rgadon107/custom-functionality/pull/35)
 
+### Added
+
+### Changed
+- `/bootstrap.php`: Updated plugin version number to `2.4.3`.
+
+### Fixed
+
+### Corrections
+
 ## [Version 2.4.2 - 2026-11-29](https://github.com/rgadon107/custom-functionality/pull/34)
 
 ### Added
