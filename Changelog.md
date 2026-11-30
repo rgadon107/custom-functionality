@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### Added
 
-- `/src/patterns/events-calendar.php`: Add `"anchor":"events-calendar"` and `"id="events-calendar"` to top-level `wp.group` block. This provides an in-page anchor within the home page.
+- `/src/patterns/events-calendar.php`: Add `"anchor":"events-calendar"` and `"id="events-calendar"` to the top-level `wp.group` block. This provides an in-page anchor on the 'Events Calendar' design pattern added to the home page.
 
 ### Changed
 
