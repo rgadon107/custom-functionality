@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 ## [Version 2.4.3 - 2026-XX-XX](https://github.com/rgadon107/custom-functionality/pull/35)
 
 ### Added
+- `/src/custom/config/events.php`:
+    - Register 4 new arrays to `$config['meta_fields']` for call-to-action button configuration in the editor meta-field sidebar.
+
+- `/assets/scripts/event-meta-panel.js`:
+    - Register toggle controls within Logistics & Scheduling editor sidebar panel.
+
+- `/src/hooks.php`:
+    - Register `filter_event_action_button()` to filter `render_block`.
+    - function `filter_event_action_button()` customizes or suppresses the `.register-button` block in the `single-events.html` template based on meta_field values assigned to `_event_button_label`, `_event_button_url`, `_event_button_new_tab`, and `_event_button_popup_class` in the editor sidebar.
 
 ### Changed
 - `/bootstrap.php`: Updated plugin version number to `2.4.3`.
