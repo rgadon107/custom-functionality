@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [Version 2.4.3 - 2026-XX-XX](https://github.com/rgadon107/custom-functionality/pull/35)
+## [Version 2.4.3 - 2026-12-27](https://github.com/rgadon107/custom-functionality/pull/35)
 
 ### Added
 - `/src/custom/config/events.php`:
@@ -20,10 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ### Changed
 - `/bootstrap.php`: Updated plugin version number to `2.4.3`.
-
-### Fixed
-
-### Corrections
 
 ## [Version 2.4.2 - 2026-11-29](https://github.com/rgadon107/custom-functionality/pull/34)
 
