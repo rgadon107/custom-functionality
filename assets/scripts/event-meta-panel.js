@@ -304,7 +304,7 @@
 					null,
 					createElement( TextControl, {
 						label: 'Action Button Label',
-						help: 'Leave blank to hide the button completely (e.g., Register for Dinner, View Event Page).',
+						help: 'Leave field blank to hide the button completely. Enter label text to display button (e.g. Register for Dinner/Tour/Banquet, View Catalog, Volunteer, etc. ).',
 						value: meta._event_button_label || '',
 						onChange: ( val ) => updateMeta( '_event_button_label', val ),
 					} )
@@ -314,7 +314,7 @@
 					null,
 					createElement( TextControl, {
 						label: 'Action Button URL',
-						help: 'Optional page permalink or PDF URL. Leave blank if opening a Popup Maker form.',
+						help: 'Optional page permalink or PDF URL. Leave blank if the button will open a Popup Maker form.',
 						type: 'url',
 						value: meta._event_button_url || '',
 						onChange: ( val ) => updateMeta( '_event_button_url', val ),
@@ -324,8 +324,8 @@
 					PanelRow,
 					null,
 					createElement( ToggleControl, {
-						label: 'Open Link in New Tab',
-						help: 'Recommended for PDF catalogs so visitors can view or download without leaving the event page.',
+						label: 'Open Link in New Browser Tab',
+						help: 'Recommended for PDF catalogs so visitors can view or download file without leaving the event page.',
 						checked: Boolean( meta._event_button_new_tab ),
 						disabled: ! Boolean( meta._event_button_url ),
 						onChange: ( val ) => updateMeta( '_event_button_new_tab', val ),
@@ -336,7 +336,7 @@
 					null,
 					createElement( TextControl, {
 						label: 'Popup Maker Trigger Class',
-						help: 'Optional specific popup class (e.g., popmake-456) when URL is blank. Defaults to dinner registration popup.',
+						help: 'Accepts an optional specific popup class (e.g., popmake-456) when the URL field is blank. Defaults to a href URL of `#`.',
 						value: meta._event_button_popup_class || '',
 						disabled: Boolean( meta._event_button_url ),
 						onChange: ( val ) => updateMeta( '_event_button_popup_class', val ),
