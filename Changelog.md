@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [Unreleased Version 2.4.4 - 20XX-XX-XX](https://github.com/rgadon107/custom-functionality/pull/36)
+
+### Added
+
+### Changed
+- `/bootstrap.php`: Updated plugin version number to `2.4.4`.
+
+### Fixed
+
+### Correction
+
 ## [Version 2.4.3 - 2026-12-27](https://github.com/rgadon107/custom-functionality/pull/35)
 
 ### Added
