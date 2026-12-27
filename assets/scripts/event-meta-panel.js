@@ -18,12 +18,13 @@
  * @package    gardenClubOfMpls\CustomFunctionalityPlugin
  * @subpackage Assets\Scripts
  * @since      2.4.0 Intial release.
+ * @since	   2.4.3 Register toggle controls within Logistics & Scheduling editor sidebar panel.
  */
 
 ( function ( wp ) {
 	const { registerPlugin } = wp.plugins;
 	const { PluginDocumentSettingPanel } = wp.editor;
-	const { TextControl, TextareaControl, PanelRow } = wp.components;
+	const { TextControl, TextareaControl, ToggleControl, PanelRow } = wp.components;
 	const { useEntityProp } = wp.coreData;
 	const { useSelect } = wp.data;
 	const { createElement, Fragment } = wp.element;
@@ -297,7 +298,50 @@
 						value: meta._event_anchor_id || '',
 						onChange: ( val ) => updateMeta( '_event_anchor_id', val ),
 					} )
-				)
+				),
+				createElement(
+					PanelRow,
+					null,
+					createElement( TextControl, {
+						label: 'Action Button Label',
+						help: 'Leave field blank to hide the button completely. Enter label text to display button (e.g. Register for Dinner/Tour/Banquet, View Catalog, Volunteer, etc. ).',
+						value: meta._event_button_label || '',
+						onChange: ( val ) => updateMeta( '_event_button_label', val ),
+					} )
+				),
+				createElement(
+					PanelRow,
+					null,
+					createElement( TextControl, {
+						label: 'Action Button URL',
+						help: 'Optional page permalink or PDF URL. Leave blank if the button will open a Popup Maker form.',
+						type: 'url',
+						value: meta._event_button_url || '',
+						onChange: ( val ) => updateMeta( '_event_button_url', val ),
+					} )
+				),
+				createElement(
+					PanelRow,
+					null,
+					createElement( ToggleControl, {
+						label: 'Open Link in New Browser Tab',
+						help: 'Recommended for PDF catalogs so visitors can view or download file without leaving the event page.',
+						checked: Boolean( meta._event_button_new_tab ),
+						disabled: ! Boolean( meta._event_button_url ),
+						onChange: ( val ) => updateMeta( '_event_button_new_tab', val ),
+					} )
+				),
+				createElement(
+					PanelRow,
+					null,
+					createElement( TextControl, {
+						label: 'Popup Maker Trigger Class',
+						help: 'Accepts an optional specific popup class (e.g., popmake-456) when the URL field is blank. Defaults to a href URL of `#`.',
+						value: meta._event_button_popup_class || '',
+						disabled: Boolean( meta._event_button_url ),
+						onChange: ( val ) => updateMeta( '_event_button_popup_class', val ),
+					} )
+				),
 			)
 		);
 	};

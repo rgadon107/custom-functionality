@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [Version 2.4.3 - 2026-12-27](https://github.com/rgadon107/custom-functionality/pull/35)
+
+### Added
+- `/src/custom/config/events.php`:
+    - Register 4 new arrays to `$config['meta_fields']` for call-to-action button configuration in the editor meta-field sidebar.
+
+- `/assets/scripts/event-meta-panel.js`:
+    - Register toggle controls within Logistics & Scheduling editor sidebar panel.
+
+- `/src/hooks.php`:
+    - Register `filter_event_action_button()` to filter `render_block`.
+    - function `filter_event_action_button()` customizes or suppresses the `.register-button` block in the `single-events.html` template based on meta_field values assigned to `_event_button_label`, `_event_button_url`, `_event_button_new_tab`, and `_event_button_popup_class` in the editor sidebar.
+
+### Changed
+- `/bootstrap.php`: Updated plugin version number to `2.4.3`.
+
 ## [Version 2.4.2 - 2026-11-29](https://github.com/rgadon107/custom-functionality/pull/34)
 
 ### Added
@@ -139,7 +155,7 @@ Fixed select 'events-category' taxonomy terms so that they appear as separate ba
 
 - `/src/asset/handler.php`:
   - `enqueue_plugin_scripts()`:
-    - Enqueued 'custom-event-accordion-script' to run on single event views, event archives, event category archives, and any singular page containing [gcm_events_calendar].
+    - Enqueued 'custom-event-accordion-script' to run on single event views, event archives, event category archives, and any singular page containing `[gcm_events_calendar]`.
     - The script manages the interactivity of the 'Read More' toggle on 'single-events.html'.
   - `enqueue_plugin_styles()`:
     - Refactored `$styles` array to expose `deps` (dependencies) array.
@@ -163,7 +179,7 @@ Fixed select 'events-category' taxonomy terms so that they appear as separate ba
   - Add `entry-content` class attribute to `<main>` element tag.
   - Update 'archive-events.html' file.
 	  - Incorporate the full `.custom-tight-card` layout, custom Block Bindings, and the class-based 'Read More / Read Less' accordion.
-	  - Every card in the archive renders identically to 'single-events.html' and the [gcm_events_calendar] shortcode without duplicate id attributes.
+	  - Every card in the archive renders identically to 'single-events.html' and the `[gcm_events_calendar]` shortcode without duplicate id attributes.
   - Updated archive-events file to display select event-category badges on event posts.
 
 - `/assets/scripts/event-meta-panel.js`:
@@ -174,7 +190,7 @@ Fixed select 'events-category' taxonomy terms so that they appear as separate ba
 
 - `/assets/styles/event-notices.css`:
   - Added styles targeting the '_event_registration_before_message' and '_event_registration_after_message' meta_fields shown by 'single-events.html'.
-  - Documented the remaining styles targeting messages rendered by the `[expire]` and `[expire_inner]` shortcodes.
+  - Documented the remaining styles targeting messages rendered by the ``[expire]`` and ``[expire_inner]`` shortcodes.
   - Added styles for 'event-category' taxonomy term badges applied to events templates.
   - Override the Ixion parent theme's style for `.hentry` affecting archive-events.html rendering on front-end.
 
@@ -184,7 +200,7 @@ Fixed select 'events-category' taxonomy terms so that they appear as separate ba
 
 - `/src/patterns/events-calendar.php`:
   - Change `wp.post-content` to `wp.post-excerpt` to clear React parsing error of post-content in archive.
-  - Updated pattern file to display select event-category badges on each event post within the archive rendered by the [gcm_events_calendar] shortcode.
+  - Updated pattern file to display select event-category badges on each event post within the archive rendered by the `[gcm_events_calendar]` shortcode.
 
 - `/src/custom/bindings.php`:
   - Register 'gcm/event-category-badge' to `register_event_block_bindings()`. This allows the display of select 'event-category' terms in a single- and archive-events template.
@@ -323,7 +339,7 @@ Add a PDF viewer to the website with a shortcode, HTML view file, a conditional 
 ### Added
 - `/bootstrap.php`: Added the relative file path of shortcode to the autoload function.
 - `/src/asset/handler.php`: Enqueue the scripts and styles to load and render the member photo directory view file.
-- `/src/shortcodes/member-photo-directory.php`: Register the [member_photo_directory] shortcode and return the HTML template view.
+- `/src/shortcodes/member-photo-directory.php`: Register the `[member_photo_directory]` shortcode and return the HTML template view.
 - `/src/templates/member-photo-directory-view.php`: Add the template view to render the member photo directory file.
 - `/assets/scripts/member-photo-directory-loader.js`: Add scripts to conditionally load and render the member photo directory file.
 - `/assets/styles/member-photo-directory-viewer-styles.css`: Add styles to render the member photo directory file viewer.
@@ -573,8 +589,8 @@ All Ninja Forms used on the `gardenclubmpls.org` website will now be filtered be
 
 ## [Version 1.4 - 2026-04-22](https://github.com/rgadon107/custom-functionality/pull/5)
 ### Added
-- `/src/shortcodes/current-year.php`: Register the shortcode [current_year] to display the current year following the copyright notice in the site footer.
-- `/src/controller.php`: Register the shortcode [current_year] with WordPress.
+- `/src/shortcodes/current-year.php`: Register the shortcode `[current_year]` to display the current year following the copyright notice in the site footer.
+- `/src/controller.php`: Register the shortcode `[current_year]` with WordPress.
 
 ## [Version 1.3 - 2026-04-16](https://github.com/rgadon107/custom-functionality/pull/4)
 ### Added
@@ -585,7 +601,7 @@ All Ninja Forms used on the `gardenclubmpls.org` website will now be filtered be
 
 ## [Version 1.2 - 2026-03-31](https://github.com/rgadon107/custom-functionality/pull/3)
 ### Added
-- `/src/shortcodes/expire-content.php`: Added the business logic to register two shortcodes with WordPress; [expire], and [expire_inner].
+- `/src/shortcodes/expire-content.php`: Added the business logic to register two shortcodes with WordPress; `[expire]`, and `[expire_inner]`.
 - `/src/controller.php`: Registered the shortcode `expire-content.php` with WordPress.
 - `/assets/styles/event-notices.css`: Style the shortcode messages.
 - `/src/asset/handler.php`: Enqueue the shortcode message styles.
