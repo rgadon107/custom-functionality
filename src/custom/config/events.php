@@ -82,6 +82,7 @@ function sanitize_event_datetime( mixed $value ): string {
  * @return bool True if the current user can edit the post, false otherwise.
  *
  * @since 2.4.0 Intial release.
+ * @since 2.4.3 Register 4 new arrays for call-to-action button configuration dislayed in the editor meta-field sidebar.
  *
  */
 function authorize_event_meta_edit( bool $allowed, string $meta_key, int $post_id ): bool {
@@ -303,6 +304,48 @@ return [
 			'single'            => true,
 			'default'           => '',
 			'sanitize_callback' => 'esc_url_raw',
+			'auth_callback'     => __NAMESPACE__ . '\authorize_event_meta_edit',
+			'show_in_rest'      => true,
+		],
+
+		// Call-to-Action Button Configuration
+		'_event_button_label' => [
+			'type'              => 'string',
+			'label'             => __( 'Action Button Label', 'custom-functionality' ),
+			'description'       => 'Text displayed on the event CTA button. Leave blank to hide the button.',
+			'single'            => true,
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => __NAMESPACE__ . '\authorize_event_meta_edit',
+			'show_in_rest'      => true,
+		],
+		'_event_button_url' => [
+			'type'              => 'string',
+			'label'             => __( 'Action Button URL', 'custom-functionality' ),
+			'description'       => 'Destination permalink or PDF URL. Leave blank to trigger a Popup Maker modal.',
+			'single'            => true,
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+			'auth_callback'     => __NAMESPACE__ . '\authorize_event_meta_edit',
+			'show_in_rest'      => true,
+		],
+		'_event_button_new_tab' => [
+			'type'              => 'boolean',
+			'label'             => __( 'Open Button Link in New Tab', 'custom-functionality' ),
+			'description'       => 'Opens the Action Button URL in a new browser tab when enabled.',
+			'single'            => true,
+			'default'           => false,
+			'sanitize_callback' => 'rest_sanitize_boolean',
+			'auth_callback'     => __NAMESPACE__ . '\authorize_event_meta_edit',
+			'show_in_rest'      => true,
+		],
+		'_event_button_popup_class' => [
+			'type'              => 'string',
+			'label'             => __( 'Popup Maker Trigger Class', 'custom-functionality' ),
+			'description'       => 'Optional Popup Maker CSS class (e.g., popmake-456) when Action Button URL is blank.',
+			'single'            => true,
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_html_class',
 			'auth_callback'     => __NAMESPACE__ . '\authorize_event_meta_edit',
 			'show_in_rest'      => true,
 		],
