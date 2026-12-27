@@ -198,6 +198,7 @@ add_action( 'init', register_cpt_block_templates(...) );
 
 add_filter( 'render_block', __NAMESPACE__ . '\inject_event_card_anchor', 10, 2 );
 add_filter( 'render_block', __NAMESPACE__ . '\filter_scheduled_event_blocks', 10, 3 );
+add_filter( 'render_block', __NAMESPACE__ . '\filter_event_action_button', 10, 2 );
 /**
  * Injects a dynamic HTML anchor ID onto the .custom-tight-card Group block
  * in single-events.html using '_event_anchor_id' or falling back to the post slug.
@@ -344,6 +345,100 @@ function filter_scheduled_event_blocks( string $block_content, array $block, \WP
 	}
 
 	return $block_content;
+}
+
+/**
+ * Customize or suppress the `.register-button` block in the `single-events.html` template
+ * based on $config['meta_fields'] arrays named `_event_button_label`, `_event_button_url`,
+ * `_event_button_new_tab`, and `_event_button_popup_class`.
+ *
+ * - Empty `_event_button_label`: Suppress the button block (`''`).
+ *
+ * - Populate `_event_button_url`: Set `href` to the URL, strip
+ *   `.event-registration-popup-trigger`, and apply `target="_blank"` +
+ *   `rel="noopener noreferrer"` when `_event_button_new_tab` is true.
+ *
+ * - Empty `_event_button_url` + populated `_event_button_popup_class`: Keeps `href="#"`
+ *   and swaps `.event-registration-popup-trigger` for the custom Popup Maker class.
+ *
+ * - Empty `_event_button_url` + empty `_event_button_popup_class`: Keeps `href="#"`
+ *   and the default `.event-registration-popup-trigger` class while updating the label.
+ *
+ * @since 2.4.3 Intial release.
+ *
+ * @param string $block_content The rendered block HTML.
+ * @param array  $block         The parsed block array.
+ * @return string Modified button block HTML, or empty string if suppressed.
+ */
+function filter_event_action_button( string $block_content, array $block ): string {
+	if (
+		! \is_singular( 'events' ) ||
+		( $block['blockName'] ?? '' ) !== 'core/buttons' ||
+		empty( $block['attrs']['className'] ) ||
+		! str_contains( $block['attrs']['className'], 'register-button' )
+	) {
+		return $block_content;
+	}
+
+	$post_id = \get_the_ID();
+	if ( ! $post_id ) {
+		return $block_content;
+	}
+
+	$label = trim( (string) \get_post_meta( $post_id, '_event_button_label', true ) );
+
+	// 1. Suppress button completely when no label is configured.
+	if ( '' === $label ) {
+		return '';
+	}
+
+	$url         = trim( (string) \get_post_meta( $post_id, '_event_button_url', true ) );
+	$open_new    = (bool) \get_post_meta( $post_id, '_event_button_new_tab', true );
+	$popup_class = trim( (string) \get_post_meta( $post_id, '_event_button_popup_class', true ) );
+
+	// 2. Direct URL mode (e.g., FFF Show page, Tour page, Banquet page, or Plant Sale PDF).
+	if ( '' !== $url && '#' !== $url ) {
+		$tags = new WP_HTML_Tag_Processor( $block_content );
+		while ( $tags->next_tag( [ 'class_name' => 'event-registration-popup-trigger' ] ) ) {
+			$tags->remove_class( 'event-registration-popup-trigger' );
+		}
+		$block_content = $tags->get_updated_html();
+
+		$tags = new WP_HTML_Tag_Processor( $block_content );
+		if ( $tags->next_tag( [ 'tag_name' => 'a', 'class_name' => 'wp-block-button__link' ] ) ) {
+			$tags->set_attribute( 'href', \esc_url( $url ) );
+
+			if ( $open_new ) {
+				$tags->set_attribute( 'target', '_blank' );
+				$tags->set_attribute( 'rel', 'noopener noreferrer' );
+			} else {
+				$tags->remove_attribute( 'target' );
+				$tags->remove_attribute( 'rel' );
+			}
+
+			$block_content = $tags->get_updated_html();
+		}
+	} elseif ( '' !== $popup_class ) {
+		// 3. Custom Popup Maker trigger mode (e.g., Public Garden Tour or Awards Banquet popup).
+		$sanitized_class = \sanitize_html_class( $popup_class );
+		if ( '' !== $sanitized_class ) {
+			$tags = new WP_HTML_Tag_Processor( $block_content );
+			while ( $tags->next_tag( [ 'class_name' => 'event-registration-popup-trigger' ] ) ) {
+				$tags->remove_class( 'event-registration-popup-trigger' );
+				$tags->add_class( $sanitized_class );
+			}
+			$block_content = $tags->get_updated_html();
+		}
+	}
+	// 4. Default mode: leaves `href="#"` and `.event-registration-popup-trigger` intact.
+
+	// Replace the inner anchor text with the custom button label.
+	return (string) preg_replace(
+		'/(<a\b[^>]*class="[^"]*wp-block-button__link[^"]*"[^>]*>)(.*?)(<\/a>)/is',
+		'$1' . \esc_html( $label ) . '$3',
+		$block_content,
+		1
+	);
 }
 
 add_action( 'pre_get_posts', __NAMESPACE__ . '\sort_events_front_end_archive' );
