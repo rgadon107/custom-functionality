@@ -285,17 +285,17 @@ function get_stripe_checkout_activity_type( array $session_parameters ): array {
 	return $session_parameters;
 }
 
-add_filter('ninja_forms_submit_data', __NAMESPACE__ . '\\check_existing_member_before_cc_email_list_signup');
+add_filter( 'ninja_forms_submit_data', __NAMESPACE__ . '\check_existing_member_before_cc_email_list_signup' );
+
 /**
  * Orchestrate member verification before adding a subscriber to the 'Monthly Newsletter' list in Constant Contact.
  *
- * If the suscriber is registered to the list, do not add them to the 'Event Notifications-Non-Members' list.
- *
- * @param array $form_data Ninja Forms submission data.
- * @return array
+ * If the subscriber is registered to the list, do not add them to the 'Event Notifications-Non-Members' list.
  *
  * @since 2.4.4 Initial release
  *
+ * @param array $form_data Ninja Forms submission data.
+ * @return array
  */
 function check_existing_member_before_cc_email_list_signup( $form_data ) {
 	$config = get_constant_contact_config();
@@ -304,7 +304,7 @@ function check_existing_member_before_cc_email_list_signup( $form_data ) {
 		return $form_data;
 	}
 
-	$email_field = extract_submitted_email_field( $form_data['fields'], $config['email_field_key'] );
+	$email_field = extract_submitted_email_field( $form_data['fields'], $config['email_field_key_value'] );
 
 	if ( empty( $email_field['email'] ) || ! $email_field['id'] ) {
 		return $form_data;
@@ -316,7 +316,7 @@ function check_existing_member_before_cc_email_list_signup( $form_data ) {
 		return $form_data;
 	}
 
-	if ( is_email_on_cc_list( $email_field['email'], $config['members_list_id'], $access_token ) ) {
+	if ( is_email_on_cc_list( $email_field['email'], $config['cc_mail_list_id_value'], $access_token ) ) {
 		$form_data['errors']['fields'][ $email_field['id'] ] =
 			'You are already a member of the Garden Club of Minneapolis. ' .
 			'Your membership includes advance notification of upcoming club events. ' .
@@ -329,21 +329,20 @@ function check_existing_member_before_cc_email_list_signup( $form_data ) {
 /**
  * Load the Constant Contact integration configuration array.
  *
- * @return array
- *
  * @since 2.4.4 Initial release
  *
+ * @return array
  */
-function get_constant_contact_config()	{
+function get_constant_contact_config() {
 	$config_path = _get_plugin_directory() . '/config/constant-contact.php';
 
-	if (!file_exists($config_path)) {
+	if ( ! file_exists( $config_path ) ) {
 		return array();
 	}
 
 	$config = require $config_path;
 
-	return is_array($config) ? $config : array();
+	return is_array( $config ) ? $config : array();
 }
 
 /**
@@ -369,26 +368,24 @@ function get_ninja_forms_cc_access_token() {
 /**
  * Locate the email field by key and return its internal field ID and sanitized value.
  *
- * @param array $fields Submitted Ninja Forms fields.
- * @param string $email_field_key Target email field key.
- * @return array{id: int|string|null, email: string}
- *
  * @since 2.4.4 Initial release
  *
+ * @param array  $fields          Submitted Ninja Forms fields.
+ * @param string $email_field_key Target email field key.
+ * @return array{id: int|string|null, email: string}
  */
-function extract_submitted_email_field($fields, $email_field_key)
-{
-	foreach ($fields as $field_id => $field) {
-		if (isset($field['key']) && $field['key'] === $email_field_key) {
+function extract_submitted_email_field( $fields, $email_field_key ) {
+	foreach ( $fields as $field_id => $field ) {
+		if ( isset( $field['key'] ) && $field['key'] === $email_field_key ) {
 			return array(
-				'id' => $field_id,
-				'email' => sanitize_email($field['value']),
+				'id'    => $field_id,
+				'email' => sanitize_email( $field['value'] ),
 			);
 		}
 	}
 
 	return array(
-		'id' => null,
+		'id'    => null,
 		'email' => '',
 	);
 }
@@ -396,21 +393,19 @@ function extract_submitted_email_field($fields, $email_field_key)
 /**
  * Query the Constant Contact V3 API to determine if an email belongs to a specific list.
  *
- * @param string $email Sanitized email address.
- * @param string $list_id Constant Contact list UUID.
- * @param string $access_token Constant Contact V3 Bearer token.
- * @return bool
- *
  * @since 2.4.4 Initial release
  *
+ * @param string $email        Sanitized email address.
+ * @param string $list_id      Constant Contact list UUID.
+ * @param string $access_token Constant Contact V3 Bearer token.
+ * @return bool
  */
-function is_email_on_cc_list($email, $list_id, $access_token)
-{
+function is_email_on_cc_list( $email, $list_id, $access_token ) {
 	$api_url = add_query_arg(
 		array(
-			'email' => $email,
+			'email'   => $email,
 			'include' => 'list_memberships',
-			'status' => 'all',
+			'status'  => 'all',
 		),
 		'https://api.cc.email/v3/contacts'
 	);
@@ -420,27 +415,27 @@ function is_email_on_cc_list($email, $list_id, $access_token)
 		array(
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $access_token,
-				'Content-Type' => 'application/json',
+				'Content-Type'  => 'application/json',
 			),
 			'timeout' => 10,
 		)
 	);
 
 	// Fail open if the API request encounters an error so legitimate signups are not blocked.
-	if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+	if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
 		return false;
 	}
 
-	$body = json_decode(wp_remote_retrieve_body($response), true);
+	$body = json_decode( wp_remote_retrieve_body( $response ), true );
 
-	if (empty($body['contacts'])) {
+	if ( empty( $body['contacts'] ) ) {
 		return false;
 	}
 
-	foreach ($body['contacts'] as $contact) {
-		$lists = isset($contact['list_memberships']) ? $contact['list_memberships'] : array();
+	foreach ( $body['contacts'] as $contact ) {
+		$lists = isset( $contact['list_memberships'] ) ? $contact['list_memberships'] : array();
 
-		if (in_array($list_id, $lists, true)) {
+		if ( in_array( $list_id, $lists, true ) ) {
 			return true;
 		}
 	}
