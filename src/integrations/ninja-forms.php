@@ -283,6 +283,170 @@ function get_stripe_checkout_activity_type( array $session_parameters ): array {
 	return $session_parameters;
 }
 
+add_filter('ninja_forms_submit_data', __NAMESPACE__ . '\\check_existing_member_before_cc_email_list_signup');
+/**
+ * Orchestrate member verification before adding a subscriber to the 'Monthly Newsletter' list in Constant Contact.
+ *
+ * If the suscriber is registered to the list, do not add them to the 'Event Notifications-Non-Members' list.
+ *
+ * @param array $form_data Ninja Forms submission data.
+ * @return array
+ *
+ * @since 2.4.4 Initial release
+ *
+ */
+function check_existing_member_before_cc_email_list_signup( $form_data ) {
+	$config = get_constant_contact_config();
+
+	if ( empty( $config ) || (int) $form_data['id'] !== (int) $config['email_list_signup_form_id'] ) {
+		return $form_data;
+	}
+
+	$email_field = extract_submitted_email_field( $form_data['fields'], $config['email_field_key'] );
+
+	if ( empty( $email_field['email'] ) || ! $email_field['id'] ) {
+		return $form_data;
+	}
+
+	$access_token = get_ninja_forms_cc_access_token();
+
+	if ( empty( $access_token ) ) {
+		return $form_data;
+	}
+
+	if ( is_email_on_cc_list( $email_field['email'], $config['members_list_id'], $access_token ) ) {
+		$form_data['errors']['fields'][ $email_field['id'] ] =
+			'You are already a member of the Garden Club of Minneapolis. ' .
+			'Your membership includes advance notification of upcoming club events. ' .
+			'Your name and email address will not be added to the Email Signup List.';
+	}
+
+	return $form_data;
+}
+
+/**
+ * Load the Constant Contact integration configuration array.
+ *
+ * @return array
+ *
+ * @since 2.4.4 Initial release
+ *
+ */
+function get_constant_contact_config()
+{
+	$config_path = __DIR__ . '/../../config/constant-contact.php';
+
+	if (!file_exists($config_path)) {
+		return array();
+	}
+
+	$config = require $config_path;
+
+	return is_array($config) ? $config : array();
+}
+
+/**
+ * Retrieve the active Constant Contact V3 OAuth Access Token stored by Ninja Forms.
+ *
+ * @since 2.4.4 Initial release
+ *
+ * @return string
+ */
+function get_ninja_forms_cc_access_token() {
+	if ( function_exists( 'Ninja_Forms' ) ) {
+		$token = Ninja_Forms()->get_setting( 'constant_contact_access_token' );
+		if ( ! empty( $token ) && is_string( $token ) ) {
+			return $token;
+		}
+	}
+
+	$nf_settings = get_option( 'ninja_forms_settings', array() );
+
+	return isset( $nf_settings['constant_contact_access_token'] ) ? (string) $nf_settings['constant_contact_access_token'] : '';
+}
+
+/**
+ * Locate the email field by key and return its internal field ID and sanitized value.
+ *
+ * @param array $fields Submitted Ninja Forms fields.
+ * @param string $email_field_key Target email field key.
+ * @return array{id: int|string|null, email: string}
+ *
+ * @since 2.4.4 Initial release
+ *
+ */
+function extract_submitted_email_field($fields, $email_field_key)
+{
+	foreach ($fields as $field_id => $field) {
+		if (isset($field['key']) && $field['key'] === $email_field_key) {
+			return array(
+				'id' => $field_id,
+				'email' => sanitize_email($field['value']),
+			);
+		}
+	}
+
+	return array(
+		'id' => null,
+		'email' => '',
+	);
+}
+
+/**
+ * Query the Constant Contact V3 API to determine if an email belongs to a specific list.
+ *
+ * @param string $email Sanitized email address.
+ * @param string $list_id Constant Contact list UUID.
+ * @param string $access_token Constant Contact V3 Bearer token.
+ * @return bool
+ *
+ * @since 2.4.4 Initial release
+ *
+ */
+function is_email_on_cc_list($email, $list_id, $access_token)
+{
+	$api_url = add_query_arg(
+		array(
+			'email' => $email,
+			'include' => 'list_memberships',
+			'status' => 'all',
+		),
+		'https://api.cc.email/v3/contacts'
+	);
+
+	$response = wp_remote_get(
+		$api_url,
+		array(
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $access_token,
+				'Content-Type' => 'application/json',
+			),
+			'timeout' => 10,
+		)
+	);
+
+	// Fail open if the API request encounters an error so legitimate signups are not blocked.
+	if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+		return false;
+	}
+
+	$body = json_decode(wp_remote_retrieve_body($response), true);
+
+	if (empty($body['contacts'])) {
+		return false;
+	}
+
+	foreach ($body['contacts'] as $contact) {
+		$lists = isset($contact['list_memberships']) ? $contact['list_memberships'] : array();
+
+		if (in_array($list_id, $lists, true)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 /**
  * Filter Ninja Forms to prevent hard downward scroll following form submit.
  *
