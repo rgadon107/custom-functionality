@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [Unreleased Version 2.4.4 - 20XX-XX-XX](https://github.com/rgadon107/custom-functionality/pull/36)
+## [Version 2.4.4 - 2026-12-31](https://github.com/rgadon107/custom-functionality/pull/36)
 
 ### Added
 - `/config/constant-contact.php`: Add configuration file for Constant Contact & Ninja Forms validation.
@@ -23,16 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org).
     - Update to exclude `/config/constant-contact.php` file. This excludes sensitive information (e.g. Constant Contact API key) from version control in a public repository.
 
 - `/src/integrations/ninja-forms.php`:
-    - Modify the orchestrator function `check_existing_member_before_cc_email_list_signup( $form_data )` to add the helper function `get_ninja_forms_cc_access_token()`. The helper dynamically gets the Constant Contact access token from the Ninja Form plugin.
+    - Modify the orchestrator function `check_existing_member_before_cc_email_list_signup( $form_data )` to add the helper function `get_ninja_forms_cc_access_token()`. The helper dynamically gets the Constant Contact access token stored by the Ninja Form plugin in the `wp_options` database table.
 
 - `/config/constant-contact.php`:
-    - Modify the custom configuration to exclude a hard-copy of the Constant Contact access token. The token changes every 24 hours. Call the value dynamically instead from the Ninja Form plugin.
+    - Modify the custom configuration to exclude a hard-copy of the Constant Contact access token.
+
 - `/config/constant-contact.example.php`:
-    - Update example configuration file for Ninja Form validation with Constant Contact.
-
-### Fixed
-
-### Correction
+    - Update the example configuration file for Ninja Form validation with Constant Contact.
 
 ## [Version 2.4.3 - 2026-12-27](https://github.com/rgadon107/custom-functionality/pull/35)
 
