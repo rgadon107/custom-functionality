@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace gardenClubOfMpls\CustomFunctionalityPlugin\Source\Integrations;
 
+use function gardenClubOfMpls\CustomFunctionalityPlugin\_get_plugin_directory;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -332,9 +334,8 @@ function check_existing_member_before_cc_email_list_signup( $form_data ) {
  * @since 2.4.4 Initial release
  *
  */
-function get_constant_contact_config()
-{
-	$config_path = __DIR__ . '/../../config/constant-contact.php';
+function get_constant_contact_config()	{
+	$config_path = _get_plugin_directory() . '/config/constant-contact.php';
 
 	if (!file_exists($config_path)) {
 		return array();
