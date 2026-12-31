@@ -9,8 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 return array(
-	'non_member_form_id' => 0, // Replace with your Non-Member Ninja Form ID
-	'email_field_key' => 'email_000000000', // Replace with your Email Field Key
-	'members_list_id' => 'your-members-list-uuid', // Replace with your CC Members List ID
-	'cc_access_token' => 'your-constant-contact-v3-token', // Replace with your CC API Token
+	'email_list_signup_form_id' => 0, // The Ninja Forms form_id value assigned by the plugin.
+	'email_field_key_value'  	=> 'email_000000000', // The email field key value in the 'Email Signup' form.
+	'cc_mail_list_id_value'		=> 'your-members-list-uuid', // The data-value for the 'Monthly Newsletter' list in Constant Contact.
 );
