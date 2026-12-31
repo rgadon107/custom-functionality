@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [Version 2.4.4 - 2026-12-31](https://github.com/rgadon107/custom-functionality/pull/36)
+
+### Added
+- `/config/constant-contact.php`: Add configuration file for Constant Contact & Ninja Forms validation.
+
+- `/config/constant-contact.example.php`:
+    - Add example configuration file for Ninja Form validation with Constant Contact.
+
+- `/src/integrations/ninja-forms.php`:
+    - Add an orchestrator and helper functions to this file. The orchestrator function `check_existing_member_before_cc_email_list_signup($form_data)` calls a custom configuration for the email sign-up form, and validates whether the visitor's email address is already recorded with Constant Contact. If it is, a custom message is displayed and the form does not submit.
+
+### Changed
+- `/bootstrap.php`: Updated plugin version number to `2.4.4`.
+
+- `/.gitignore`:
+    - Update to exclude `/config/constant-contact.php` file. This excludes sensitive information (e.g. Constant Contact API key) from version control in a public repository.
+
+- `/src/integrations/ninja-forms.php`:
+    - Modify the orchestrator function `check_existing_member_before_cc_email_list_signup( $form_data )` to add the helper function `get_ninja_forms_cc_access_token()`. The helper dynamically gets the Constant Contact access token stored by the Ninja Form plugin in the `wp_options` database table.
+
+- `/config/constant-contact.php`:
+    - Modify the custom configuration to exclude a hard-copy of the Constant Contact access token.
+
+- `/config/constant-contact.example.php`:
+    - Update the example configuration file for Ninja Form validation with Constant Contact.
+
 ## [Version 2.4.3 - 2026-12-27](https://github.com/rgadon107/custom-functionality/pull/35)
 
 ### Added
